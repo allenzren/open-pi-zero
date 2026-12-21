@@ -253,6 +253,8 @@ class TrainAgent:
         cnt_update = (
             0 if not hasattr(self, "cnt_update") else self.cnt_update
         )  # resume training if loaded checkpoint
+        if cnt_update >= self.n_updates:
+            return
         loss_deque = deque(maxlen=self.grad_accumulation_steps)
         new_eval_from_last_log = False
 
@@ -534,7 +536,7 @@ class TrainAgent:
         """load to cpu first, then move to gpu"""
         data = torch.load(path, weights_only=True, map_location="cpu")
         self.cnt_update = data["cnt_update"]
-        self.cnt_batch = data["cnt_batch"]
+        self.cnt_batch = data["cnt_batch"] + 1
         self.wandb_id = data["wandb_id"]
         data["model"] = {
             k.replace("_orig_mod.", ""): v for k, v in data["model"].items()
